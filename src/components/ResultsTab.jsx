@@ -1008,12 +1008,26 @@ export function ResultsTab({ studentId, teacherMode = false }) {
             return;
         }
 
-        if (teacherMode) {
-            const auth = getAuth();
-            let unsubAttempts = () => { };
-            const unsubAuth = onAuthStateChanged(auth, async (user) => {
-                if (!user) { setLoading(false); return; }
+        const auth = getAuth();
+        let unsubSnapshots = () => { };
+        let isCancelled = false;
+
+        const unsubAuth = onAuthStateChanged(auth, async (user) => {
+            unsubSnapshots();
+            unsubSnapshots = () => { };
+
+            if (isCancelled) return;
+
+            if (!user) {
+                setAttempts([]);
+                setLoading(false);
+                return;
+            }
+
+            if (teacherMode) {
                 const userSnap = await getDoc(doc(db, "users", user.uid)).catch(() => null);
+                if (isCancelled) return;
+
                 const schoolId = userSnap?.exists() ? userSnap.data().schoolId : null;
                 if (!schoolId) {
                     console.warn("ResultsTab: teacher has no schoolId");
@@ -1026,10 +1040,11 @@ export function ResultsTab({ studentId, teacherMode = false }) {
                     where("schoolId", "==", schoolId),
                     orderBy("completedAt", "desc")
                 );
-                unsubAttempts = onSnapshot(
+
+                unsubSnapshots = onSnapshot(
                     q,
                     (snap) => {
-                        setAttempts(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                        setAttempts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
                         setLoading(false);
                     },
                     (err) => {
@@ -1037,69 +1052,90 @@ export function ResultsTab({ studentId, teacherMode = false }) {
                         setLoading(false);
                     }
                 );
-            });
-            return () => { unsubAttempts(); unsubAuth(); };
-        }
+                return;
+            }
 
-        // Student View: Merge results across both studentId and studentUid fields
-        let byIdResults = [];
-        let byUidResults = [];
-        let idLoaded = false;
-        let uidLoaded = false;
+            // Student View: wait until auth is ready and merge across studentId & studentUid
+            let byIdResults = [];
+            let byUidResults = [];
+            let idLoaded = false;
+            let uidLoaded = false;
 
-        const mergeAndSet = () => {
-            const merged = [...byIdResults, ...byUidResults];
+            const mergeAndSet = () => {
+                if (isCancelled) return;
 
-            // Deduplicate by attempt document ID so all historical attempts are preserved
-            const dedupedMap = new Map();
-            merged.forEach(attempt => {
-                if (attempt.id) {
-                    dedupedMap.set(attempt.id, attempt);
+                const merged = [...byIdResults, ...byUidResults];
+                const dedupedMap = new Map();
+
+                merged.forEach((attempt) => {
+                    if (attempt.id) {
+                        dedupedMap.set(attempt.id, attempt);
+                    }
+                });
+
+                const deduped = Array.from(dedupedMap.values());
+                deduped.sort((a, b) => {
+                    const aTime =
+                        a.completedAt?.toMillis?.() ??
+                        a.submittedAt?.toMillis?.() ??
+                        new Date(a.completedAt || a.submittedAt || 0).getTime();
+                    const bTime =
+                        b.completedAt?.toMillis?.() ??
+                        b.submittedAt?.toMillis?.() ??
+                        new Date(b.completedAt || b.submittedAt || 0).getTime();
+                    return bTime - aTime;
+                });
+
+                setAttempts(deduped);
+                if (idLoaded && uidLoaded) setLoading(false);
+            };
+
+            const qById = query(
+                collection(db, "exam_attempts"),
+                where("studentId", "==", studentId)
+            );
+            const unsubById = onSnapshot(
+                qById,
+                (snap) => {
+                    byIdResults = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    idLoaded = true;
+                    mergeAndSet();
+                },
+                (err) => {
+                    console.error("ResultsTab [attempts:studentId]:", err);
+                    idLoaded = true;
+                    mergeAndSet();
                 }
-            });
+            );
 
-            const deduped = Array.from(dedupedMap.values());
+            const qByUid = query(
+                collection(db, "exam_attempts"),
+                where("studentUid", "==", studentId)
+            );
+            const unsubByUid = onSnapshot(
+                qByUid,
+                (snap) => {
+                    byUidResults = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+                    uidLoaded = true;
+                    mergeAndSet();
+                },
+                (err) => {
+                    console.error("ResultsTab [attempts:studentUid]:", err);
+                    uidLoaded = true;
+                    mergeAndSet();
+                }
+            );
 
-            // Sort attempts descending by completion/submission time
-            deduped.sort((a, b) => {
-                const aTime = a.completedAt?.toMillis?.()
-                    ?? a.submittedAt?.toMillis?.()
-                    ?? new Date(a.completedAt || a.submittedAt || 0).getTime();
-                const bTime = b.completedAt?.toMillis?.()
-                    ?? b.submittedAt?.toMillis?.()
-                    ?? new Date(b.completedAt || b.submittedAt || 0).getTime();
-                return bTime - aTime;
-            });
-
-            setAttempts(deduped);
-            if (idLoaded && uidLoaded) setLoading(false);
-        };
-
-        const qById = query(collection(db, "exam_attempts"), where("studentId", "==", studentId));
-        const unsubById = onSnapshot(
-            qById,
-            (snap) => {
-                byIdResults = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                idLoaded = true;
-                mergeAndSet();
-            },
-            (err) => { console.error("ResultsTab [attempts:studentId]:", err); idLoaded = true; mergeAndSet(); }
-        );
-
-        const qByUid = query(collection(db, "exam_attempts"), where("studentUid", "==", studentId));
-        const unsubByUid = onSnapshot(
-            qByUid,
-            (snap) => {
-                byUidResults = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                uidLoaded = true;
-                mergeAndSet();
-            },
-            (err) => { console.error("ResultsTab [attempts:studentUid]:", err); uidLoaded = true; mergeAndSet(); }
-        );
+            unsubSnapshots = () => {
+                unsubById();
+                unsubByUid();
+            };
+        });
 
         return () => {
-            unsubById();
-            unsubByUid();
+            isCancelled = true;
+            unsubSnapshots();
+            unsubAuth();
         };
     }, [studentId, teacherMode]);
 

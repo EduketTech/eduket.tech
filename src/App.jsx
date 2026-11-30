@@ -51,7 +51,7 @@ import {
   Sun, Moon,
 } from 'lucide-react';
 import { onAuthStateChanged } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, query, collection, where, onSnapshot } from 'firebase/firestore';
 import Swal from 'sweetalert2';
 import { auth, db } from './utils/firebase';
 
@@ -258,6 +258,30 @@ function App() {
       }
     }
   };
+
+  useEffect(() => {
+    if (!user || !userProfile) return;
+
+    // Example: only subscribe once auth + profile are loaded
+    const q = query(
+      collection(db, "notifications"), // or whichever collection line 279 listens to
+      where("userId", "==", user.uid)
+    );
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        // update state
+      },
+      (err) => {
+        if (err.code !== "permission-denied") {
+          console.error("[App] Snapshot error:", err);
+        }
+      }
+    );
+
+    return () => unsub();
+  }, [user, userProfile]);
 
   // ── Primary Firebase auth listener ────────────────────────────────────────
   useEffect(() => {

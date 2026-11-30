@@ -906,7 +906,9 @@ export default function ExamPage({ studentInfo, addResult, setStudentInfo, isDar
               </div>
               <div className="flex-1 overflow-y-auto p-4">
                 <div className="bg-gray-50 dark:bg-gray-900 rounded-3xl p-4 border dark:border-gray-800 shadow-inner min-h-full">
-                  <AIExamMocker />
+                  <AIExamMocker
+
+                  />
                 </div>
               </div>
             </div>

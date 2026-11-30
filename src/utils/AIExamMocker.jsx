@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { db } from "./firebase";
 import {
   collection, addDoc, serverTimestamp, onSnapshot,
@@ -795,6 +795,13 @@ function ExitModal({ answeredCount, totalQ, onClose, onExit }) {
   );
 }
 
+function normalizeGrade(val) {
+  return String(val || "")
+    .toLowerCase()
+    .replace(/grade|gr\.?/gi, "")
+    .trim();
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────────────────
@@ -831,6 +838,40 @@ export default function AIExamMocker({ student }) {
   const [studentInfo, setStudentInfo] = useState(null);
   const [messages, setMessages] = useState([]);
   const [expandedAnswers, setExpandedAnswers] = useState({});
+  const activeStudent = studentInfo || student || null;
+  const studentGrade = normalizeGrade(activeStudent?.grade || activeStudent?.gradeLevel || "");
+  const studentSubjects = useMemo(() => {
+    const raw = activeStudent?.subjects;
+    return Array.isArray(raw)
+      ? raw.map((s) => String(s || "").trim().toLowerCase()).filter(Boolean)
+      : [];
+  }, [activeStudent]);
+
+  const filteredExams = useMemo(() => {
+    return exams.filter((ex) => {
+      const examGrade = normalizeGrade(ex.grade || ex.gradeLevel || "");
+      const examSubject = String(ex.subject || "").trim().toLowerCase();
+
+      const matchesGrade = !studentGrade || examGrade === studentGrade;
+      const matchesSubject =
+        studentSubjects.length === 0 ||
+        !examSubject ||
+        studentSubjects.includes(examSubject);
+
+      return matchesGrade && matchesSubject;
+    });
+  }, [exams, studentGrade, studentSubjects]);
+
+  useEffect(() => {
+    if (filteredExams.length === 0) {
+      setSelectedExam("");
+      return;
+    }
+    const stillAvailable = filteredExams.some((ex) => ex.id === selectedExam);
+    if (!stillAvailable) {
+      setSelectedExam(filteredExams[0].id);
+    }
+  }, [filteredExams, selectedExam]);
 
 
   useEffect(() => {
@@ -1247,12 +1288,23 @@ export default function AIExamMocker({ student }) {
           <p style={S.subtitle}>Select an active paper to begin your exam simulation.</p>
           <hr style={{ border: "none", borderTop: "1px solid #e5e7eb", margin: "20px 0" }} />
           <label style={{ fontSize: 14, fontWeight: 700, display: "block", marginBottom: 6 }}>Available Assessments:</label>
-          <select style={S.select} value={selectedExam} onChange={(e) => setSelectedExam(e.target.value)}>
-            {exams.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.title} ({ex.subject || "No Subject"}) {ex.grade ? `— Grade ${ex.grade}` : ""}
+          <select
+            style={S.select}
+            value={selectedExam}
+            onChange={(e) => setSelectedExam(e.target.value)}
+            disabled={filteredExams.length === 0}
+          >
+            {filteredExams.length === 0 ? (
+              <option value="">
+                No exams available for {activeStudent?.grade ? `Grade ${normalizeGrade(activeStudent.grade)}` : "your grade"}
               </option>
-            ))}
+            ) : (
+              filteredExams.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.title} ({ex.subject || "No Subject"}) {ex.grade ? `— Grade ${normalizeGrade(ex.grade)}` : ""}
+                </option>
+              ))
+            )}
           </select>
           {loading && <p style={{ fontSize: 12, color: "#9ca3af", textAlign: "center", marginTop: 8 }}>⏳ Loading...</p>}
           <button
