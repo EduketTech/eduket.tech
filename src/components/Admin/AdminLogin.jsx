@@ -141,3 +141,24 @@ export default function AdminLogin({ onLoginSuccess }) {
         </div>
     );
 }
+
+
+
+
+
+
+// English notes and translations
+// Location / Arabic text	English meaning
+// خير LC	LC rewards / LC benefit codes (the exact intended meaning of خير depends on the project context)
+// لكل المدرسات خير جدا	Very good for all female teachers
+// بداء ايض	Start / refresh again (likely intended as Refresh)
+// ركم جديد	New code
+// ركم	Code
+// كم مدرسة؟	How many schools?
+// اي ركم انتهاة؟	When does the code expire?
+// ما شاي لمدرسة!	What is the description for the school? (unclear Arabic; likely a description field)
+// متسم	Name / named (unclear; possibly an example placeholder)
+// واحد	One
+// تسعون	Ninety
+// مدرسات	Female teachers
+// ليس الخير LC.	No LC benefit codes / No LC rewards available (approximate)

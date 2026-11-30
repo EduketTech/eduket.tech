@@ -1694,7 +1694,7 @@ export default function PrincipalDashboard({ principal }) {
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
                                             <h3 className="text-sm font-black text-slate-800 dark:text-white">
-                                                {selectedStudent.name} {selectedStudent.surname} — Attempt History
+                                                {selectedStudent.name} {selectedStudent.surname}  Attempt History
                                             </h3>
                                             <p className="text-xs text-slate-400">{selectedStudent.grade} · {selectedStudent.email}</p>
                                         </div>
@@ -1715,24 +1715,51 @@ export default function PrincipalDashboard({ principal }) {
                                                         </tr>
                                                     </thead>
                                                     <tbody>
-                                                        {studentAttempts(selectedStudent.uid).map(a => (
-                                                            <tr key={a.id} className="border-b border-slate-50 dark:border-slate-700/50">
-                                                                <td className="px-3 py-2 font-bold text-slate-700 dark:text-slate-200">{a.examTitle || 'Exam'}</td>
-                                                                <td className="px-3 py-2 text-slate-500">{a.subject || '—'}</td>
-                                                                <td className="px-3 py-2"><ScoreBadge score={a.score} /></td>
-                                                                <td className="px-3 py-2">
-                                                                    <span className={`text-[9px] font-black ${(a.score || 0) >= 40 ? 'text-emerald-600' : 'text-red-500'}`}>
-                                                                        {(a.score || 0) >= 40 ? 'PASS' : 'FAIL'}
-                                                                    </span>
-                                                                </td>
-                                                                <td className="px-3 py-2 text-slate-400">{a.markedBy || 'AI'}</td>
-                                                                <td className="px-3 py-2 text-slate-400">{a.submittedAt?.toDate?.().toLocaleDateString('en-ZA') || '—'}</td>
-                                                                <td className="px-3 py-2">
-                                                                    {a.remarked && <span className="text-[9px] text-amber-600 font-black">REMARKED</span>}
-                                                                    {a.aiModified && <span className="text-[9px] text-indigo-500 font-black ml-1">AI MOD</span>}
-                                                                </td>
-                                                            </tr>
-                                                        ))}
+                                                        {studentAttempts(selectedStudent.uid).map((a) => {
+                                                            const passMark = a.passMark ?? 40;
+                                                            const pct =
+                                                                typeof a.percentage === "number"
+                                                                    ? a.percentage
+                                                                    : a.totalMarks && a.totalMarks > 0
+                                                                        ? Math.round(((a.score || 0) / a.totalMarks) * 100)
+                                                                        : Number(a.score || 0);
+
+                                                            const isPassed = typeof a.passed === "boolean" ? a.passed : pct >= passMark;
+
+                                                            return (
+                                                                <tr key={a.id} className="border-b border-slate-50 dark:border-slate-700/50">
+                                                                    <td className="px-3 py-2 font-bold text-slate-700 dark:text-slate-200">
+                                                                        {a.examTitle || "Exam"}
+                                                                    </td>
+                                                                    <td className="px-3 py-2 text-slate-500">{a.subject || "—"}</td>
+                                                                    <td className="px-3 py-2">
+                                                                        <ScoreBadge score={pct} />
+                                                                    </td>
+                                                                    <td className="px-3 py-2">
+                                                                        <span
+                                                                            className={`text-[9px] font-black ${isPassed ? "text-emerald-600" : "text-red-500"
+                                                                                }`}
+                                                                        >
+                                                                            {isPassed ? "PASS" : "FAIL"}
+                                                                        </span>
+                                                                    </td>
+                                                                    <td className="px-3 py-2 text-slate-400">{a.markedBy || "AI"}</td>
+                                                                    <td className="px-3 py-2 text-slate-400">
+                                                                        {a.submittedAt?.toDate?.().toLocaleDateString("en-ZA") || "—"}
+                                                                    </td>
+                                                                    <td className="px-3 py-2">
+                                                                        {a.remarked && (
+                                                                            <span className="text-[9px] text-amber-600 font-black">REMARKED</span>
+                                                                        )}
+                                                                        {a.aiModified && (
+                                                                            <span className="text-[9px] text-indigo-500 font-black ml-1">
+                                                                                AI MOD
+                                                                            </span>
+                                                                        )}
+                                                                    </td>
+                                                                </tr>
+                                                            );
+                                                        })}
                                                     </tbody>
                                                 </table>
                                             </div>

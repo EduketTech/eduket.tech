@@ -1,0 +1,86 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="Eslint" enabled="true" level="WARNING" enabled_by_default="true" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="appdirs" />
+          <option value="asgiref" />
+          <option value="atomicwrites" />
+          <option value="cuda-bindings" />
+          <option value="cuda-pathfinder" />
+          <option value="cuda-toolkit" />
+          <option value="dataclasses-json" />
+          <option value="Django" />
+          <option value="dnspython" />
+          <option value="email-validator" />
+          <option value="faiss-cpu" />
+          <option value="filetype" />
+          <option value="flask-cors" />
+          <option value="google-genai" />
+          <option value="groq" />
+          <option value="hf-xet" />
+          <option value="httpx-sse" />
+          <option value="huggingface_hub" />
+          <option value="langchain" />
+          <option value="langchain-classic" />
+          <option value="langchain-community" />
+          <option value="langchain-core" />
+          <option value="langchain-google-genai" />
+          <option value="langchain-groq" />
+          <option value="langchain-huggingface" />
+          <option value="langchain-text-splitters" />
+          <option value="langgraph" />
+          <option value="langgraph-checkpoint" />
+          <option value="langgraph-prebuilt" />
+          <option value="langgraph-sdk" />
+          <option value="langsmith" />
+          <option value="marshmallow" />
+          <option value="matplotlib" />
+          <option value="mkl-service" />
+          <option value="numpy" />
+          <option value="nvidia-cublas" />
+          <option value="nvidia-cuda-cupti" />
+          <option value="nvidia-cuda-nvrtc" />
+          <option value="nvidia-cuda-runtime" />
+          <option value="nvidia-cudnn-cu13" />
+          <option value="nvidia-cufft" />
+          <option value="nvidia-cufile" />
+          <option value="nvidia-curand" />
+          <option value="nvidia-cusolver" />
+          <option value="nvidia-cusparse" />
+          <option value="nvidia-cusparselt-cu13" />
+          <option value="nvidia-nccl-cu13" />
+          <option value="nvidia-nvjitlink" />
+          <option value="nvidia-nvshmem-cu13" />
+          <option value="nvidia-nvtx" />
+          <option value="orjson" />
+          <option value="ormsgpack" />
+          <option value="pdfminer.six" />
+          <option value="pdfplumber" />
+          <option value="pyls-spyder" />
+          <option value="PyMuPDF" />
+          <option value="pypdfium2" />
+          <option value="PyQt5" />
+          <option value="PyQtWebEngine" />
+          <option value="PySide6" />
+          <option value="regex" />
+          <option value="safetensors" />
+          <option value="sentence-transformers" />
+          <option value="setuptools" />
+          <option value="shiboken6" />
+          <option value="sqlparse" />
+          <option value="tokenizers" />
+          <option value="torch" />
+          <option value="transformers" />
+          <option value="triton" />
+          <option value="typing-inspect" />
+          <option value="uuid_utils" />
+          <option value="wheel" />
+          <option value="xxhash" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>

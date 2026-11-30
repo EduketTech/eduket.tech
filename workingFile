@@ -8,3 +8,15 @@ allow students to attempt exam once only - so when student click on exam it goes
 if school subscription is cancelled allow teachers and students in dashboard but return to free tier by default ------
 Ensure tests or exam uploads accepts diagrams and pictures or tables ------done
 make student grade universal not only south africa - eg Form 1 (Grade 7), Form 2 (Grade 8), Form 3 (Grade 9), Grade 10, Grade 11, Grade 12 ------done
+
+
+git add .
+
+git commit -m ‘added redirects’
+
+git push
+
+git status
+
+#pyton commands at once
+git add . && git commit -m 'update - create and scan qr codes' && git push
