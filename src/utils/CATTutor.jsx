@@ -3,8 +3,8 @@ import { useStudentId } from "./StudentId";
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from "../utils/firebase";
 
-// const API_BASE = import.meta.env.VITE_API_URL;
-const API_BASE = "https://chatbot-backend-educat.onrender.com";
+const API_BASE = import.meta.env.VITE_API_URL;
+// const API_BASE = "https://chatbot-backend-educat.onrender.com";
 
 // ─── Performance context helper ───────────────────────────────────────────────
 function getPerformanceContext(subject, examHistory = {}) {
